@@ -53,12 +53,26 @@
 - name: Run if self-building of LLDAP container image is enabled
   when: "lldap_container_image_self_build | bool"
   block:
+    # A checkout owned by a different user (a uid change, an earlier clone by another user, etc.) would make the git task below fail on ownership or permissions.
+    - name: Ensure LLDAP repository ownership is correct on self-build
+      ansible.builtin.file:
+        path: "{{ lldap_container_image_self_build_src_files_path }}"
+        state: directory
+        owner: "{{ lldap_uid }}"
+        group: "{{ lldap_gid }}"
+        recurse: true
+
     - name: Ensure LLDAP repository is present on self-build
       ansible.builtin.git:
         repo: "{{ lldap_container_image_self_build_repo }}"
         version: "{{ lldap_container_image_self_build_repo_version }}"
         dest: "{{ lldap_container_image_self_build_src_files_path }}"
         force: "yes"
+      # Keep this even though the task above normalizes ownership. Git may still see an ownership mismatch when Ansible becomes an unprivileged user.
+      environment:
+        GIT_CONFIG_COUNT: "1"
+        GIT_CONFIG_KEY_0: safe.directory
+        GIT_CONFIG_VALUE_0: "{{ lldap_container_image_self_build_src_files_path }}"
       register: lldap_git_pull_results
 
     - name: Ensure LLDAP container image is built
