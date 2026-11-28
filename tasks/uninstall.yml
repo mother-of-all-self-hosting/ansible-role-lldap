@@ -69,6 +69,7 @@
               {{ lldap_container_network }}
           register: lldap_network_deletion_result
           changed_when: lldap_container_network in lldap_network_deletion_result.stdout
+          failed_when: lldap_network_deletion_result.rc != 0 and 'not found' not in lldap_network_deletion_result.stderr
 
 - name: Check existence of LLDAP local data path
   ansible.builtin.stat:
