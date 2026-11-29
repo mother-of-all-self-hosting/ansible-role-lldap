@@ -121,8 +121,8 @@
     lldap_restart_necessary: >-
       {{
         lldap_support_files_result.changed | default(false)
-        or lldap_systemd_service_result.changed | default(false)
         or lldap_container_image_pull_result_ansible_module.changed | default(false)
         or lldap_container_image_pull_result_command.changed | default(false)
         or lldap_container_image_build_result.changed | default(false)
+        or lldap_systemd_service_result.changed | default(false)
       }}
