@@ -59,7 +59,7 @@
           community.docker.docker_network:
             name: "{{ lldap_container_network }}"
             state: absent
-          register: lldap_network_deletion_result
+          register: lldap_network_deletion_result_ansible_module
 
         - name: Ensure LLDAP container network does not exist via ansible.builtin.command
           when: devture_systemd_docker_base_container_network_creation_method == 'command'
@@ -67,9 +67,9 @@
             cmd: >-
               {{ devture_systemd_docker_base_host_command_docker }} network rm
               {{ lldap_container_network }}
-          register: lldap_network_deletion_result
-          changed_when: lldap_container_network in lldap_network_deletion_result.stdout
-          failed_when: lldap_network_deletion_result.rc != 0 and 'not found' not in lldap_network_deletion_result.stderr
+          register: lldap_network_deletion_result_command
+          changed_when: lldap_container_network in lldap_network_deletion_result_command.stdout
+          failed_when: lldap_network_deletion_result_command.rc != 0 and 'not found' not in lldap_network_deletion_result_command.stderr
 
 - name: Check existence of LLDAP local data path
   ansible.builtin.stat:
